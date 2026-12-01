@@ -17,8 +17,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.rexity.mobilestudio.core.designsystem.MobileStudioTheme
-import com.rexity.mobilestudio.core.model.ProjectTemplate
 import com.rexity.mobilestudio.core.model.StudioProject
+import com.rexity.mobilestudio.core.model.StudioSettings
 import com.rexity.mobilestudio.core.storage.ProjectRepository
 import com.rexity.mobilestudio.core.storage.SettingsRepository
 import com.rexity.mobilestudio.feature.dashboard.DashboardScreen
@@ -37,14 +37,22 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val scope = rememberCoroutineScope()
-            var settings by remember { mutableStateOf(settingsRepo.loadSettings()) }
+            var settings by remember {
+                mutableStateOf(
+                    runCatching { settingsRepo.loadSettings() }.getOrDefault(StudioSettings())
+                )
+            }
             var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
-            var storageMb by remember { mutableDoubleStateOf(settingsRepo.computeStorageUsageMb()) }
+            var storageMb by remember {
+                mutableDoubleStateOf(
+                    runCatching { settingsRepo.computeStorageUsageMb() }.getOrDefault(0.0)
+                )
+            }
 
             fun refreshProjects() {
                 scope.launch {
-                    projects = projectRepo.listProjects()
-                    storageMb = settingsRepo.computeStorageUsageMb()
+                    projects = runCatching { projectRepo.listProjects() }.getOrDefault(emptyList())
+                    storageMb = runCatching { settingsRepo.computeStorageUsageMb() }.getOrDefault(0.0)
                 }
             }
 
@@ -62,7 +70,6 @@ class MainActivity : ComponentActivity() {
                 }
             )
 
-            // Flush project save when app moves to background
             val lifecycleOwner = LocalLifecycleOwner.current
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
