@@ -133,6 +133,13 @@ class StudioViewModel(private val repository: ProjectRepository) : ViewModel() {
         }
     }
 
+    fun updateTerrain(transform: (StudioTerrain) -> StudioTerrain) {
+        val current = _uiState.value.project ?: return
+        val updatedProject = current.copy(terrain = transform(current.terrain))
+        _uiState.update { it.copy(project = updatedProject, statusMessage = "Updated terrain") }
+        scheduleAutosave()
+    }
+
     fun updateScriptSource(scriptId: String, newSource: String) {
         mutateProject("Edited script") { roots ->
             InstanceTreeMutator.updateInstance(roots, scriptId) { it.copy(source = newSource) }
