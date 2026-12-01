@@ -11,7 +11,8 @@ data class StudioProject(
     val createdAt: Long = System.currentTimeMillis(),
     val lastModified: Long = System.currentTimeMillis(),
     val sizeBytes: Long = 0L,
-    val rootInstances: List<RobloxInstance> = defaultHierarchy(template)
+    val rootInstances: List<RobloxInstance> = defaultHierarchy(template),
+    val terrain: StudioTerrain = StudioTerrain()
 )
 
 @Serializable
