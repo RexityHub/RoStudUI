@@ -36,12 +36,14 @@ fun StudioWorkspaceScreen(
     val renderViewport: @Composable (Modifier) -> Unit = viewportSlot ?: { mod ->
         Viewport3DPanel(
             rootInstances = project.rootInstances,
+            terrain = project.terrain,
             selectedInstanceId = state.selectedInstanceId,
             onSelectInstance = viewModel::selectInstance,
             onCreatePart = viewModel::createInstance,
             onDuplicateInstance = viewModel::duplicateInstance,
             onDeleteInstance = viewModel::deleteInstance,
             onTransformInstance = viewModel::updateInstanceProperties,
+            onUpdateTerrain = viewModel::updateTerrain,
             modifier = mod
         )
     }
